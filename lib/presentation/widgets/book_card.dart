@@ -26,7 +26,8 @@ class BookCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Book Image with availability badge
+
+            // ================= IMAGE =================
             Stack(
               children: [
                 Hero(
@@ -37,46 +38,33 @@ class BookCard extends StatelessWidget {
                       topRight: Radius.circular(AppConstants.borderRadiusMedium),
                     ),
                     child: CachedNetworkImage(
-                      imageUrl: book.imageUrl,
-                      height: 180,
+                      imageUrl: book.imageUrl.isNotEmpty
+                          ? book.imageUrl
+                          : '',
+                      height: 160,
                       width: double.infinity,
                       fit: BoxFit.cover,
                       placeholder: (context, url) => Container(
-                        height: 180,
+                        height: 160,
                         color: AppConstants.greyColor.withOpacity(0.2),
                         child: const Center(
                           child: CircularProgressIndicator(),
                         ),
                       ),
                       errorWidget: (context, url, error) => Container(
-                        height: 180,
+                        height: 160,
                         color: AppConstants.primaryColor.withOpacity(0.1),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.book,
-                              size: 48,
-                              color: AppConstants.primaryColor,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              book.title,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppConstants.primaryColor,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                        child: const Center(
+                          child: Icon(
+                            Icons.book,
+                            size: 40,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
+
                 // Availability badge
                 Positioned(
                   top: 8,
@@ -90,14 +78,8 @@ class BookCard extends StatelessWidget {
                       color: book.isAvailable
                           ? AppConstants.successColor
                           : AppConstants.errorColor,
-                      borderRadius: BorderRadius.circular(AppConstants.borderRadiusSmall),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      borderRadius: BorderRadius.circular(
+                          AppConstants.borderRadiusSmall),
                     ),
                     child: Text(
                       book.isAvailable ? 'Mavjud' : 'Band',
@@ -111,35 +93,45 @@ class BookCard extends StatelessWidget {
                 ),
               ],
             ),
-            // Book Info
+
+            // ================= INFO =================
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(AppConstants.paddingMedium),
+                padding:
+                const EdgeInsets.all(AppConstants.paddingMedium),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      book.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppConstants.textPrimaryColor,
-                        height: 1.3,
-                      ),
+
+                    // Title + Author
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          book.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          book.author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppConstants.textSecondaryColor,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      book.author,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppConstants.textSecondaryColor,
-                      ),
-                    ),
-                    const Spacer(),
+
+                    // Category
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -147,14 +139,17 @@ class BookCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: AppConstants.primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(AppConstants.borderRadiusSmall),
+                        borderRadius: BorderRadius.circular(
+                            AppConstants.borderRadiusSmall),
                       ),
                       child: Text(
                         book.category,
-                        style: TextStyle(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
                           fontSize: 10,
-                          color: AppConstants.primaryColor,
                           fontWeight: FontWeight.w500,
+                          color: AppConstants.primaryColor,
                         ),
                       ),
                     ),

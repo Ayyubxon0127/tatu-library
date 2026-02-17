@@ -14,6 +14,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
+  // Sahifalar ro'yxati
   final List<Widget> _screens = const [
     HomeScreen(),
     ProfileScreen(),
@@ -22,73 +23,101 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Klaviatura chiqqanda buzilmasligi uchun
+      resizeToAvoidBottomInset: false,
+      backgroundColor: AppConstants.backgroundColor, // Asosiy fon
+
+      // Sahifalarni "Stack" qilib ushlab turadi (reload bo'lmaydi)
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
       ),
 
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const QRScannerScreen(),
+      // O'rtadagi Katta Tugma (FAB)
+      floatingActionButton: Container(
+        height: 64, // Kattaroq va qulayroq o'lcham
+        width: 64,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: AppConstants.primaryGradient,
+          boxShadow: [
+            BoxShadow(
+              color: AppConstants.primaryColor.withOpacity(0.4),
+              blurRadius: 15,
+              offset: const Offset(0, 8),
             ),
-          );
-        },
-        backgroundColor: AppConstants.primaryColor,
-        elevation: 8,
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: AppConstants.primaryGradient,
-            shape: BoxShape.circle,
-          ),
-          child: const Center(
-            child: Icon(
-              Icons.qr_code_scanner,
-              color: Colors.white,
-              size: 28,
-            ),
-          ),
+          ],
+        ),
+        child: FloatingActionButton(
+          onPressed: () => _navigateToScanner(context),
+          backgroundColor: Colors.transparent, // Gradient ko'rinishi uchun
+          elevation: 0, // Soya Containerda berildi
+          shape: const CircleBorder(),
+          child: const Icon(Icons.qr_code_scanner, size: 30, color: Colors.white),
         ),
       ),
 
-      floatingActionButtonLocation:
-      FloatingActionButtonLocation.centerDocked,
+      // FAB joylashuvi
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 
+      // Pastki Menyu
       bottomNavigationBar: _buildBottomAppBar(),
+    );
+  }
+
+  // Skanerga o'tish logikasi
+  void _navigateToScanner(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const QRScannerScreen()),
     );
   }
 
   Widget _buildBottomAppBar() {
     return BottomAppBar(
-      shape: const CircularNotchedRectangle(),
-      notchMargin: 8,
-      elevation: 8,
-      color: AppConstants.whiteColor,
-      child: SizedBox(
-        height: 75, // 🔥 65 o‘rniga 75 — overflow yo‘q
-        child: Row(
-          children: [
-            Expanded(
-              child: _buildNavItem(
-                icon: Icons.home_outlined,
-                activeIcon: Icons.home,
-                label: 'Asosiy',
-                index: 0,
-              ),
+      shape: const CircularNotchedRectangle(), // O'rtasini qirqish
+      notchMargin: 10, // Qirqim va tugma orasidagi masofa
+      elevation: 20,
+      shadowColor: Colors.black.withOpacity(0.2),
+      color: Colors.white,
+      padding: EdgeInsets.zero, // Ortiqcha paddingni olib tashlash
+      height: 70,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Chap tomon (Asosiy)
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildNavItem(
+                  icon: Icons.home_rounded,
+                  activeIcon: Icons.home_rounded,
+                  label: "Asosiy",
+                  index: 0,
+                ),
+              ],
             ),
-            const SizedBox(width: 60), // FAB uchun joy
-            Expanded(
-              child: _buildNavItem(
-                icon: Icons.person_outline,
-                activeIcon: Icons.person,
-                label: 'Profil',
-                index: 1,
-              ),
+          ),
+
+          // O'rtadagi bo'shliq (FAB uchun)
+          const SizedBox(width: 40),
+
+          // O'ng tomon (Profil)
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildNavItem(
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
+                  label: "Profil",
+                  index: 1,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -99,39 +128,49 @@ class _MainScreenState extends State<MainScreen> {
     required String label,
     required int index,
   }) {
-    final isActive = _currentIndex == index;
+    final bool isSelected = _currentIndex == index;
 
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _currentIndex = index;
-        });
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center, // 🔥 center qildik
-          children: [
-            Icon(
-              isActive ? activeIcon : icon,
-              color: isActive
-                  ? AppConstants.primaryColor
-                  : AppConstants.greyColor,
-              size: 26,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight:
-                isActive ? FontWeight.w600 : FontWeight.normal,
-                color: isActive
-                    ? AppConstants.primaryColor
-                    : AppConstants.greyColor,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Animatsiyali Icon
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) {
+                  return ScaleTransition(scale: animation, child: child);
+                },
+                child: Icon(
+                  isSelected ? activeIcon : icon,
+                  key: ValueKey<bool>(isSelected),
+                  color: isSelected ? AppConstants.primaryColor : Colors.grey,
+                  size: 26,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 4),
+              // Matn
+              Text(
+                label,
+                style: TextStyle(
+                  color: isSelected ? AppConstants.primaryColor : Colors.grey,
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

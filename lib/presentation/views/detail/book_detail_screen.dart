@@ -1,355 +1,184 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/app_constants.dart';
-import '../../../core/di/injection_container.dart';
-import '../../../domain/entities/book.dart';
-import '../../bloc/book_bloc.dart';
-import '../../bloc/book_event.dart';
-import '../../bloc/book_state.dart';
 
 class BookDetailScreen extends StatelessWidget {
-  final Book book;
+  final String title;
+  final String author;
+  final String imgUrl;
 
-  const BookDetailScreen({super.key, required this.book});
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl<BookBloc>(),
-      child: BookDetailView(book: book),
-    );
-  }
-}
-
-class BookDetailView extends StatelessWidget {
-  final Book book;
-
-  const BookDetailView({super.key, required this.book});
+  const BookDetailScreen({
+    super.key,
+    required this.title,
+    required this.author,
+    required this.imgUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppConstants.backgroundColor,
-      body: BlocListener<BookBloc, BookState>(
-        listener: (context, state) {
-          if (state is BookActionSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppConstants.successColor,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppConstants.borderRadiusSmall),
-                ),
-              ),
-            );
-            Navigator.pop(context);
-          } else if (state is BookError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: AppConstants.errorColor,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppConstants.borderRadiusSmall),
-                ),
-              ),
-            );
-          }
-        },
-        child: CustomScrollView(
-          slivers: [
-            // App Bar with Image
-            SliverAppBar(
-              expandedHeight: 400,
-              pinned: true,
-              backgroundColor: AppConstants.primaryColor,
-              leading: Container(
-                margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
+      body: CustomScrollView(
+        slivers: [
+          // 1. Rasm qismi (SliverAppBar)
+          SliverAppBar(
+            expandedHeight: 400,
+            pinned: true,
+            backgroundColor: AppConstants.primaryColor,
+            leading: IconButton(
+              // TUZATILDI: 'const' olib tashlandi
+              icon: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: const BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  boxShadow: AppConstants.cardShadow,
                 ),
-                child: IconButton(
-                  icon: Icon(
-                    Icons.arrow_back,
-                    color: AppConstants.primaryColor,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
+                child: const Icon(Icons.arrow_back, color: Colors.black),
               ),
-              flexibleSpace: FlexibleSpaceBar(
-                background: Hero(
-                  tag: 'book_${book.id}',
-                  child: CachedNetworkImage(
-                    imageUrl: book.imageUrl,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      color: AppConstants.greyColor.withOpacity(0.2),
-                      child: const Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: AppConstants.primaryColor.withOpacity(0.1),
-                      child: Icon(
-                        Icons.book,
-                        size: 100,
-                        color: AppConstants.primaryColor,
-                      ),
-                    ),
+              onPressed: () => Navigator.pop(context),
+            ),
+            actions: [
+              IconButton(
+                // TUZATILDI: 'const' olib tashlandi
+                icon: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
                   ),
+                  child: const Icon(Icons.favorite_border, color: Colors.red),
+                ),
+                onPressed: () {},
+              ),
+              const SizedBox(width: 10),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Image.network(
+                imgUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: Colors.grey,
+                  child: const Icon(Icons.broken_image, size: 50, color: Colors.white),
                 ),
               ),
             ),
-            // Content
-            SliverToBoxAdapter(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppConstants.whiteColor,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(AppConstants.borderRadiusXLarge),
-                    topRight: Radius.circular(AppConstants.borderRadiusXLarge),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppConstants.paddingLarge),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Title
-                      Text(
-                        book.title,
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppConstants.textPrimaryColor,
-                            ),
-                      ),
-                      const SizedBox(height: 8),
-                      // Author
-                      Row(
+          ),
+
+          // 2. Ma'lumotlar qismi
+          SliverToBoxAdapter(
+            child: Container(
+              decoration: const BoxDecoration(
+                color: AppConstants.backgroundColor,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Title & Author
+                    Center(
+                      child: Column(
                         children: [
-                          Icon(
-                            Icons.person_outline,
-                            size: 20,
-                            color: AppConstants.textSecondaryColor,
+                          Container(
+                            width: 60,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[300],
+                              borderRadius: BorderRadius.circular(3),
+                            ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(height: 20),
                           Text(
-                            book.author,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: AppConstants.textSecondaryColor,
-                                ),
+                            title,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            author,
+                            style: const TextStyle(fontSize: 16, color: Colors.grey),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
-                      // Info Cards
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _InfoCard(
-                              icon: Icons.category_outlined,
-                              label: 'Kategoriya',
-                              value: book.category,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _InfoCard(
-                              icon: Icons.calendar_today,
-                              label: 'Yil',
-                              value: book.publishYear.isNotEmpty
-                                  ? book.publishYear
-                                  : 'N/A',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _InfoCard(
-                              icon: Icons.inventory_2_outlined,
-                              label: 'Jami nusxalar',
-                              value: book.totalCopies.toString(),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _InfoCard(
-                              icon: Icons.check_circle_outline,
-                              label: 'Mavjud',
-                              value: book.availableCopies.toString(),
-                              color: book.isAvailable
-                                  ? AppConstants.successColor
-                                  : AppConstants.errorColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      // Description
-                      if (book.description.isNotEmpty) ...[
-                        Text(
-                          'Tavsif',
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          book.description,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                height: 1.6,
-                                color: AppConstants.textSecondaryColor,
-                              ),
-                        ),
-                        const SizedBox(height: 24),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Stats
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildStatBox("4.8", "Reyting", Icons.star, Colors.amber),
+                        _buildStatBox("350", "Bet", Icons.menu_book, Colors.blue),
+                        _buildStatBox("O'zbek", "Til", Icons.language, Colors.green),
                       ],
-                      // Availability Status
-                      Container(
-                        padding: const EdgeInsets.all(AppConstants.paddingMedium),
-                        decoration: BoxDecoration(
-                          color: book.isAvailable
-                              ? AppConstants.successColor.withOpacity(0.1)
-                              : AppConstants.errorColor.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
-                          border: Border.all(
-                            color: book.isAvailable
-                                ? AppConstants.successColor
-                                : AppConstants.errorColor,
-                            width: 1,
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Description
+                    const Text(
+                      "Kitob haqida",
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      "Ushbu kitob dasturlash olamidagi eng muhim tushunchalarni sodda tilda tushuntirib beradi.",
+                      style: TextStyle(color: Colors.grey, height: 1.5),
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    // Button
+                    SizedBox(
+                      width: double.infinity,
+                      height: 60,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("So'rov yuborildi! Kuting...")),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppConstants.primaryColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
+                          elevation: 5,
                         ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              book.isAvailable
-                                  ? Icons.check_circle
-                                  : Icons.cancel,
-                              color: book.isAvailable
-                                  ? AppConstants.successColor
-                                  : AppConstants.errorColor,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                book.isAvailable
-                                    ? 'Bu kitob bronlash uchun mavjud'
-                                    : 'Bu kitob hozirda mavjud emas',
-                                style: TextStyle(
-                                  color: book.isAvailable
-                                      ? AppConstants.successColor
-                                      : AppConstants.errorColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: const Text(
+                          "Ijaraga olish",
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                       ),
-                      const SizedBox(height: 80),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 20),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-      // Floating Action Button
-      floatingActionButton: book.isAvailable
-          ? Container(
-              width: double.infinity,
-              margin: const EdgeInsets.symmetric(horizontal: AppConstants.paddingLarge),
-              child: ElevatedButton(
-                onPressed: () {
-                  context.read<BookBloc>().add(
-                        BorrowBook(
-                          bookId: book.id,
-                          userId: 'current_user_id', // Replace with actual user ID
-                        ),
-                      );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppConstants.primaryColor,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
-                  ),
-                  elevation: 0,
-                  shadowColor: AppConstants.primaryColor.withOpacity(0.3),
-                ),
-                child: const Text(
-                  'Bron qilish',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            )
-          : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
-}
 
-class _InfoCard extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color? color;
-
-  const _InfoCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildStatBox(String value, String label, IconData icon, Color color) {
     return Container(
-      padding: const EdgeInsets.all(AppConstants.paddingMedium),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: (color ?? AppConstants.primaryColor).withOpacity(0.1),
-        borderRadius: BorderRadius.circular(AppConstants.borderRadiusMedium),
-        border: Border.all(
-          color: (color ?? AppConstants.primaryColor).withOpacity(0.3),
-        ),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 5)),
+        ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 24,
-            color: color ?? AppConstants.primaryColor,
-          ),
+          Icon(icon, color: color, size: 24),
           const SizedBox(height: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: AppConstants.textSecondaryColor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: color ?? AppConstants.primaryColor,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
         ],
       ),
     );

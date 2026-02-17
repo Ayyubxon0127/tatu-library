@@ -50,6 +50,7 @@ class _QRScannerViewState extends State<QRScannerView> {
       isScanning = false;
     });
 
+    // QR koddan olingan ma'lumot bilan Blocga so'rov yuborish
     context.read<BookBloc>().add(LoadBookByQRCode(code));
   }
 
@@ -87,7 +88,12 @@ class _QRScannerViewState extends State<QRScannerView> {
             icon: ValueListenableBuilder(
               valueListenable: cameraController.cameraFacingState,
               builder: (context, state, child) {
-                return const Icon(Icons.cameraswitch, color: Colors.white);
+                switch (state) {
+                  case CameraFacing.front:
+                    return const Icon(Icons.camera_front, color: Colors.white);
+                  case CameraFacing.back:
+                    return const Icon(Icons.camera_rear, color: Colors.white);
+                }
               },
             ),
             onPressed: () => cameraController.switchCamera(),
@@ -97,10 +103,16 @@ class _QRScannerViewState extends State<QRScannerView> {
       body: BlocListener<BookBloc, BookState>(
         listener: (context, state) {
           if (state is BookDetailLoaded) {
+            // --- MUHIM O'ZGARISH SHU YERDA ---
+            // Kitob ma'lumotlarini alohida-alohida ajratib beramiz
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => BookDetailScreen(book: state.book),
+                builder: (context) => BookDetailScreen(
+                  title: state.book.title,
+                  author: state.book.author,
+                  imgUrl: state.book.imageUrl, // Yoki state.book.image (sizning modelingizga qarab)
+                ),
               ),
             );
           } else if (state is BookError) {
@@ -111,6 +123,7 @@ class _QRScannerViewState extends State<QRScannerView> {
                 behavior: SnackBarBehavior.floating,
               ),
             );
+            // Xatolik bo'lsa qaytadan skanerlashni yoqish
             setState(() {
               isScanning = true;
             });
@@ -123,12 +136,12 @@ class _QRScannerViewState extends State<QRScannerView> {
               controller: cameraController,
               onDetect: _onDetect,
             ),
-            // Overlay
+            // Overlay (Ramka)
             CustomPaint(
               painter: ScannerOverlay(),
               child: Container(),
             ),
-            // Instructions
+            // Ko'rsatma matni
             Positioned(
               bottom: 100,
               left: 0,
@@ -155,7 +168,7 @@ class _QRScannerViewState extends State<QRScannerView> {
                 ),
               ),
             ),
-            // Loading Indicator
+            // Loading (Yuklanmoqda...)
             if (!isScanning)
               Container(
                 color: Colors.black.withOpacity(0.7),
@@ -172,6 +185,7 @@ class _QRScannerViewState extends State<QRScannerView> {
   }
 }
 
+// Skaner ramkasi chizmasi
 class ScannerOverlay extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -185,7 +199,7 @@ class ScannerOverlay extends CustomPainter {
       height: 250,
     );
 
-    // Draw overlay with hole
+    // Qoraytirilgan fon (o'rtasi teshik)
     final path = Path()
       ..addRect(Rect.fromLTWH(0, 0, size.width, size.height))
       ..addRRect(RRect.fromRectAndRadius(scanArea, const Radius.circular(20)))
@@ -193,59 +207,59 @@ class ScannerOverlay extends CustomPainter {
 
     canvas.drawPath(path, paint);
 
-    // Draw corners
+    // Burchak chiziqlari
     final cornerPaint = Paint()
-      ..color = AppConstants.accentColor
+      ..color = AppConstants.primaryColor // Accent o'rniga Primary ishlatildi
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4;
 
-    final cornerLength = 30.0;
+    const cornerLength = 30.0;
 
-    // Top-left
+    // Chap-Tepa
     canvas.drawLine(
       scanArea.topLeft,
-      scanArea.topLeft + Offset(cornerLength, 0),
+      scanArea.topLeft + const Offset(cornerLength, 0),
       cornerPaint,
     );
     canvas.drawLine(
       scanArea.topLeft,
-      scanArea.topLeft + Offset(0, cornerLength),
+      scanArea.topLeft + const Offset(0, cornerLength),
       cornerPaint,
     );
 
-    // Top-right
+    // O'ng-Tepa
     canvas.drawLine(
       scanArea.topRight,
-      scanArea.topRight + Offset(-cornerLength, 0),
+      scanArea.topRight + const Offset(-cornerLength, 0),
       cornerPaint,
     );
     canvas.drawLine(
       scanArea.topRight,
-      scanArea.topRight + Offset(0, cornerLength),
+      scanArea.topRight + const Offset(0, cornerLength),
       cornerPaint,
     );
 
-    // Bottom-left
+    // Chap-Past
     canvas.drawLine(
       scanArea.bottomLeft,
-      scanArea.bottomLeft + Offset(cornerLength, 0),
+      scanArea.bottomLeft + const Offset(cornerLength, 0),
       cornerPaint,
     );
     canvas.drawLine(
       scanArea.bottomLeft,
-      scanArea.bottomLeft + Offset(0, -cornerLength),
+      scanArea.bottomLeft + const Offset(0, -cornerLength),
       cornerPaint,
     );
 
-    // Bottom-right
+    // O'ng-Past
     canvas.drawLine(
       scanArea.bottomRight,
-      scanArea.bottomRight + Offset(-cornerLength, 0),
+      scanArea.bottomRight + const Offset(-cornerLength, 0),
       cornerPaint,
     );
     canvas.drawLine(
       scanArea.bottomRight,
-      scanArea.bottomRight + Offset(0, -cornerLength),
+      scanArea.bottomRight + const Offset(0, -cornerLength),
       cornerPaint,
     );
   }
